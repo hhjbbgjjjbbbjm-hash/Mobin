@@ -40,7 +40,6 @@
     width:230px; height:230px;
     display:flex; align-items:center; justify-content:center;
   }
-  /* حلقه رنگی چرخان */
   .ring {
     position:absolute; inset:0;
     border-radius:50%;
@@ -52,14 +51,12 @@
     animation: spin 3s linear infinite;
     filter: drop-shadow(0 0 12px #00e5ff);
   }
-  /* حلقه خط‌چین چرخان برعکس */
   .ring2 {
     position:absolute; inset:22px;
     border-radius:50%;
     border:2px dashed rgba(255,255,255,0.55);
     animation: spin 6s linear infinite reverse;
   }
-  /* حلقه تپش‌دار */
   .ring3 {
     position:absolute; inset:44px;
     border-radius:50%;
@@ -145,7 +142,7 @@
 
 <!-- ویدیو پس‌زمینه -->
 <video class="video-bg" id="bgVideo" autoplay loop muted playsinline preload="auto">
-  <source src="m.mp4" type="video/mp4">
+  <source src="VID_20261219_031209_381.mp4" type="video/mp4">
 </video>
 <div class="overlay"></div>
 
@@ -176,7 +173,6 @@
   const btn     = document.getElementById('letsGo');
 
   btn.addEventListener('click', () => {
-    // ویدیو با صدا پخش بشه (مرورگرها اجازه صدا فقط بعد از کلیک میدن)
     video.muted  = false;
     video.volume = 0.8;
     video.play().catch(()=>{});

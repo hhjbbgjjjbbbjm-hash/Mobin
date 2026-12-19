@@ -1,266 +1,290 @@
 <!DOCTYPE html>
-<html lang="fa" dir="ltr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mobin</title>
+
+<title>Mobin | Profile</title>
+
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  html, body {
-    height:100%; overflow:hidden;
-    font-family:'Segoe UI', Tahoma, sans-serif;
-    background:#000; color:#fff;
-  }
 
-  /* ===== ویدیو پس‌زمینه: اول مخفیه، بعد کلیک ظاهر میشه ===== */
-  .video-bg {
-    position:fixed;
-    inset:0;
-    width:100%;
-    height:100%;
-    object-fit:cover;
-    z-index:0;
-    pointer-events:none;
-    opacity:0;
-    transition: opacity 1s ease;
-  }
-  .video-bg.show { opacity:1; }
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-  /* ===== لایه تاریک + تار ===== */
-  .overlay {
-    position:fixed;
-    inset:0;
-    z-index:1;
-    background: radial-gradient(circle at center,
-                rgba(0,0,0,0.15), rgba(0,0,0,0.78));
-    opacity:0;
-    transition: opacity 1s ease;
-    pointer-events:none;
-  }
-  .overlay.show { opacity:1; }
+body {
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background: #050505;
+    font-family: Arial, sans-serif;
+    color: white;
+}
 
-  /* ===== صفحه اول (دکمه) ===== */
-  #intro {
-    position:fixed; inset:0;
-    display:flex; align-items:center; justify-content:center;
-    z-index:10;
-    background:#000; /* اولش کاملاً مشکی */
-    transition: opacity .8s ease, visibility .8s;
-  }
-  #intro.hide { opacity:0; visibility:hidden; }
+/* Background Video */
 
-  .btn-wrap {
-    position:relative;
-    width:230px; height:230px;
-    display:flex; align-items:center; justify-content:center;
-  }
+.video-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(9px) brightness(0.25) grayscale(100%);
+    transform: scale(1.1);
+    z-index: -2;
+}
 
-  /* حلقه متالیک مشکی/طوسی چرخان */
-  .ring {
-    position:absolute; inset:0;
-    border-radius:50%;
-    background: conic-gradient(from 0deg,
-      #050505 0deg, #9a9a9a 70deg, #1a1a1a 140deg,
-      #d0d0d0 210deg, #050505 280deg, #666 330deg, #050505 360deg);
-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
-    mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
-    animation: spin 3s linear infinite;
-    filter: drop-shadow(0 0 14px rgba(255,255,255,.35));
-  }
-  .ring2 {
-    position:absolute; inset:22px;
-    border-radius:50%;
-    border:2px dashed rgba(200,200,200,0.45);
-    animation: spin 6s linear infinite reverse;
-  }
-  .ring3 {
-    position:absolute; inset:44px;
-    border-radius:50%;
-    border:2px solid rgba(140,140,140,0.7);
-    animation: pulse 2s ease-in-out infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @keyframes pulse {
-    0%,100% { box-shadow: 0 0 18px rgba(255,255,255,.3),
-                         inset 0 0 18px rgba(255,255,255,.12); }
-    50%     { box-shadow: 0 0 42px rgba(255,255,255,.6),
-                         inset 0 0 26px rgba(200,200,200,.3); }
-  }
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle, #22222255, #000000ee);
+    z-index: -1;
+}
 
-  /* دکمه دارک متالیک */
-  #letsGo {
-    position:relative; z-index:2;
-    padding:16px 34px;
-    border:1px solid rgba(255,255,255,0.28);
-    border-radius:50px;
-    font-size:20px; font-weight:800;
-    letter-spacing:2px; color:#fff;
-    background: linear-gradient(145deg, #2a2a2a, #0a0a0a 60%, #1a1a1a);
-    cursor:pointer;
-    box-shadow: 0 8px 30px rgba(0,0,0,.9),
-                inset 0 1px 0 rgba(255,255,255,.25),
-                inset 0 -2px 6px rgba(0,0,0,.8);
-    transition: transform .25s ease, box-shadow .25s ease;
-  }
-  #letsGo:hover {
-    transform: scale(1.08);
-    box-shadow: 0 0 45px rgba(255,255,255,.45),
-                inset 0 1px 0 rgba(255,255,255,.35);
-  }
-  #letsGo:active { transform: scale(0.96); }
+/* Intro Screen */
 
-  /* ===== صفحه پروفایل ===== */
-  #profile {
-    position:fixed; inset:0;
-    display:flex; flex-direction:column;
-    align-items:center; justify-content:center;
-    z-index:10;
-    opacity:0; visibility:hidden;
-    transform: scale(0.9);
-    transition: opacity .9s ease,
-                transform .9s cubic-bezier(.2,.9,.3,1.4),
-                visibility .9s;
-  }
-  #profile.show {
-    opacity:1; visibility:visible; transform: scale(1);
-  }
+.intro {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: 1s;
+}
 
-  .avatar-wrap {
-    position:relative;
-    width:280px; height:280px;
-    display:flex; align-items:center; justify-content:center;
-  }
+.start-btn {
+    position: relative;
+    padding: 19px 55px;
+    font-size: 19px;
+    font-weight: bold;
+    letter-spacing: 5px;
+    color: white;
+    background: #111;
+    border: 1px solid #777;
+    border-radius: 50px;
+    cursor: pointer;
+    overflow: hidden;
+    box-shadow: 0 0 25px #ffffff20;
+    transition: .4s;
+}
 
-  /* حلقه نویزی چرخان دور پروفایل */
-  .noise-ring {
-    position:absolute; inset:-18px;
-    border-radius:50%;
-    overflow:hidden;
-    animation: spin 8s linear infinite;
-    filter: contrast(1.6) brightness(1.1);
-    opacity:0.95;
-  }
-  .noise-ring svg {
-    width:100%; height:100%;
-    display:block;
-  }
+.start-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 35px #ffffff55;
+}
 
-  /* حلقه متالیک دور پروفایل */
-  .avatar-ring {
-    position:absolute; inset:-6px;
-    border-radius:50%;
-    background: conic-gradient(from 0deg,
-      #050505, #9a9a9a, #1a1a1a, #d0d0d0, #050505);
-    animation: spin 7s linear infinite;
-    filter: blur(0.5px);
-  }
-  .avatar-ring-inner {
-    position:absolute; inset:-1px;
-    border-radius:50%; background:#000;
-  }
-  .avatar {
-    position:relative; z-index:2;
-    width:250px; height:250px;
-    border-radius:50%;
-    object-fit:cover;
-    border:2px solid rgba(255,255,255,.12);
-    box-shadow: 0 0 60px rgba(255,255,255,.25);
-  }
+.start-btn::before {
+    content: "";
+    position: absolute;
+    width: 150%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, white, transparent);
+    top: 0;
+    left: -150%;
+    animation: shine 2s linear infinite;
+}
 
-  /* اسم متالیک */
-  .name {
-    margin-top:40px;
-    font-size:34px; font-weight:800;
-    letter-spacing:8px; text-transform:uppercase;
-    background: linear-gradient(180deg, #ffffff 0%, #bdbdbd 40%, #555555 70%, #1a1a1a 100%);
-    -webkit-background-clip:text;
-    background-clip:text;
-    color:transparent;
-    text-shadow: 0 0 25px rgba(255,255,255,.2);
-  }
+@keyframes shine {
+    to {
+        left: 150%;
+    }
+}
+
+/* Rotating Frame */
+
+.frame {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border: 2px solid transparent;
+    border-top: 2px solid #fff;
+    border-bottom: 2px solid #777;
+    border-radius: 50%;
+    animation: rotate 4s linear infinite;
+    pointer-events: none;
+}
+
+.frame::before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border: 1px dashed #777;
+    border-radius: 50%;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Profile Section */
+
+.profile {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(.7);
+    transition: 1s;
+}
+
+.profile.active {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+}
+
+/* Profile Image */
+
+.avatar-box {
+    position: relative;
+    width: 190px;
+    height: 190px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.avatar-frame {
+    position: absolute;
+    inset: -12px;
+    border: 2px solid #aaa;
+    border-left-color: transparent;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: rotate 5s linear infinite;
+}
+
+.avatar-frame::after {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 1px dashed #777;
+    border-radius: 50%;
+}
+
+.avatar {
+    width: 175px;
+    height: 175px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #777;
+    box-shadow: 0 0 35px #ffffff35;
+}
+
+/* Name */
+
+.name {
+    margin-top: 35px;
+    font-size: 35px;
+    font-weight: bold;
+    letter-spacing: 9px;
+    color: white;
+    text-shadow: 0 0 20px #ffffff55;
+    animation: fadeUp 1.5s ease;
+}
+
+.subtitle {
+    margin-top: 12px;
+    font-size: 11px;
+    letter-spacing: 5px;
+    color: #999;
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Hide Intro */
+
+.intro.hide {
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.5);
+}
+
 </style>
 </head>
+
 <body>
 
-<!-- ویدیو پس‌زمینه -->
-<video class="video-bg" id="bgVideo" autoplay loop muted playsinline preload="auto" webkit-playsinline>
-  <source src="VID_20261219_031209_381.mp4" type="video/mp4">
+<!-- Background Video -->
+
+<video class="video-bg" id="bgVideo"
+autoplay loop muted playsinline>
+    <source src="VID_20261219_031209_381.mp4" type="video/mp4">
 </video>
 
-<!-- لایه تاریک/تار -->
-<div class="overlay" id="overlay"></div>
+<div class="overlay"></div>
 
-<!-- صفحه اول -->
-<div id="intro">
-  <div class="btn-wrap">
-    <div class="ring"></div>
-    <div class="ring2"></div>
-    <div class="ring3"></div>
-    <button id="letsGo">LETS GO</button>
-  </div>
+<!-- Intro -->
+
+<div class="intro" id="intro">
+
+    <div class="frame"></div>
+
+    <button class="start-btn" onclick="enterSite()">
+        LET'S GO
+    </button>
+
 </div>
 
-<!-- صفحه پروفایل -->
-<div id="profile">
-  <div class="avatar-wrap">
+<!-- Profile -->
 
-    <!-- حلقه نویزی چرخان -->
-    <div class="noise-ring">
-      <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <filter id="noise">
-            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/>
-            <feColorMatrix type="saturate" values="0"/>
-            <feComponentTransfer>
-              <feFuncA type="linear" slope="1.6"/>
-            </feComponentTransfer>
-          </filter>
-          <radialGradient id="ringMaskGrad" cx="50%" cy="50%" r="50%">
-            <stop offset="78%" stop-color="#000"/>
-            <stop offset="88%" stop-color="#fff"/>
-            <stop offset="100%" stop-color="#000"/>
-          </radialGradient>
-          <mask id="ringMask">
-            <rect width="300" height="300" fill="url(#ringMaskGrad)"/>
-          </mask>
-        </defs>
-        <rect width="300" height="300" fill="#000" filter="url(#noise)" mask="url(#ringMask)"/>
-      </svg>
+<div class="profile" id="profile">
+
+    <div class="avatar-box">
+
+        <div class="avatar-frame"></div>
+
+        <img src="mobin.png" class="avatar" alt="Mobin">
+
     </div>
 
-    <div class="avatar-ring"></div>
-    <div class="avatar-ring-inner"></div>
+    <div class="name">MOBIN</div>
 
-    <img class="avatar" src="mobin.jpg" alt="Mobin">
-  </div>
-  <div class="name">Mobin</div>
+    <div class="subtitle">
+        WELCOME TO MY WORLD
+    </div>
+
 </div>
 
 <script>
-  const video   = document.getElementById('bgVideo');
-  const overlay = document.getElementById('overlay');
-  const intro   = document.getElementById('intro');
-  const profile = document.getElementById('profile');
-  const btn     = document.getElementById('letsGo');
 
-  // ویدیو از اول مخفیه؛ فقط play می‌شه که آماده باشه
-  video.play().catch(()=>{});
+function enterSite() {
 
-  btn.addEventListener('click', () => {
-    // نمایش ویدیو و لایه تاریک
-    video.classList.add('show');
-    overlay.classList.add('show');
+    const intro = document.getElementById("intro");
+    const profile = document.getElementById("profile");
+    const video = document.getElementById("bgVideo");
 
-    // باز کردن صدا و پخش
-    video.removeAttribute('muted');
+    intro.classList.add("hide");
+
+    setTimeout(() => {
+        profile.classList.add("active");
+    }, 400);
+
     video.muted = false;
-    video.volume = 1;
-    video.play().catch(()=>{});
 
-    // مخفی کردن دکمه و نمایش پروفایل
-    intro.classList.add('hide');
-    setTimeout(() => profile.classList.add('show'), 300);
-  });
+    video.play().catch(() => {
+        video.muted = true;
+        video.play();
+    });
+
+}
+
 </script>
 
 </body>

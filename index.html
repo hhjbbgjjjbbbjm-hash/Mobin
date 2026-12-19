@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<meta name="theme-color" content="#080808">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#050505">
 
-<title>MOBIN | PROFILE</title>
+<title>Mobin | Profile</title>
 
 <style>
 
@@ -13,7 +13,6 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
 }
 
 html, body {
@@ -26,29 +25,28 @@ html, body {
 }
 
 body {
-    min-height: 100vh;
-    min-height: 100dvh;
+    position: relative;
 }
 
 /* BACKGROUND */
 
-.video-bg {
+.video-background {
     position: fixed;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
-    left: 0;
-    top: 0;
     object-fit: cover;
-    filter: grayscale(100%) brightness(25%) blur(8px);
+    filter: grayscale(100%) blur(8px) brightness(30%);
     transform: scale(1.08);
     z-index: 0;
     pointer-events: none;
 }
 
-.background-cover {
+.dark-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.48);
+    background: rgba(0,0,0,0.35);
     z-index: 1;
     pointer-events: none;
 }
@@ -58,99 +56,98 @@ body {
 .intro {
     position: fixed;
     inset: 0;
-    z-index: 5;
+    z-index: 10;
     display: flex;
-    align-items: center;
     justify-content: center;
-    transition: opacity 0.6s ease;
+    align-items: center;
+    transition: opacity .5s;
 }
 
-.intro.hidden {
+.intro.hide {
     opacity: 0;
     pointer-events: none;
 }
 
-/* BUTTON FRAME */
-
-.button-wrapper {
+.button-box {
     width: 210px;
     height: 210px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
     position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.rotating-frame {
+.ring {
     position: absolute;
     width: 190px;
     height: 190px;
-    border: 2px solid #777;
+    border-radius: 50%;
+    border: 2px solid #aaa;
     border-top-color: white;
     border-bottom-color: transparent;
-    border-radius: 50%;
     animation: rotate 4s linear infinite;
 }
 
-.rotating-frame.second {
+.ring-two {
     width: 165px;
     height: 165px;
-    border: 1px dashed #aaa;
-    animation: rotateReverse 7s linear infinite;
+    border: 1px dashed #777;
+    border-radius: 50%;
+    position: absolute;
+    animation: reverseRotate 7s linear infinite;
 }
 
 @keyframes rotate {
-    from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
 }
 
-@keyframes rotateReverse {
-    from { transform: rotate(360deg); }
-    to { transform: rotate(0deg); }
+@keyframes reverseRotate {
+    to { transform: rotate(-360deg); }
 }
 
-/* BUTTON */
-
 .start-button {
+    position: relative;
+    z-index: 2;
     width: 145px;
     height: 55px;
     border-radius: 40px;
-    border: 1px solid #999;
     background: #111;
     color: white;
+    border: 1px solid #999;
     font-size: 16px;
     font-weight: bold;
     letter-spacing: 4px;
-    cursor: pointer;
-    position: relative;
-    z-index: 2;
-    box-shadow: 0 0 20px rgba(255,255,255,0.15);
     outline: none;
-    touch-action: manipulation;
+    cursor: pointer;
+    -webkit-appearance: none;
 }
 
 /* PROFILE */
 
 .profile {
     position: fixed;
-    inset: 0;
     z-index: 3;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
     display: none;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
+    padding: 20px;
 }
 
-.profile.show {
+.profile.active {
     display: flex;
-    animation: appear 0.8s ease;
+    animation: appear 1s ease;
 }
 
 @keyframes appear {
     from {
         opacity: 0;
-        transform: scale(0.85);
+        transform: scale(.9);
     }
     to {
         opacity: 1;
@@ -160,74 +157,72 @@ body {
 
 /* AVATAR */
 
-.avatar-container {
-    width: 190px;
-    height: 190px;
+.avatar-box {
+    width: min(72vw, 350px);
+    height: min(72vw, 350px);
+    position: relative;
     display: flex;
     justify-content: center;
     align-items: center;
-    position: relative;
+    flex-shrink: 0;
 }
 
-.avatar-border {
+.avatar-ring {
     position: absolute;
-    width: 185px;
-    height: 185px;
-    border: 2px solid #aaa;
+    width: 100%;
+    height: 100%;
+    border: 3px solid #aaa;
     border-left-color: transparent;
     border-right-color: transparent;
     border-radius: 50%;
     animation: rotate 5s linear infinite;
 }
 
-.avatar {
-    width: 165px;
-    height: 165px;
+.avatar-ring-two {
+    position: absolute;
+    width: 108%;
+    height: 108%;
+    border: 2px dashed #666;
     border-radius: 50%;
-    border: 3px solid #777;
-    object-fit: cover;
-    box-shadow: 0 0 25px rgba(255,255,255,0.2);
 }
 
-/* TEXT */
+.avatar {
+    width: 91%;
+    height: 91%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 5px solid #171717;
+    background: #111;
+    display: block;
+}
+
+/* NAME */
 
 .username {
-    margin-top: 30px;
-    font-size: 34px;
+    margin-top: 35px;
+    font-size: clamp(30px, 8vw, 46px);
     font-weight: bold;
-    letter-spacing: 9px;
-    text-shadow: 0 0 15px #aaa;
+    letter-spacing: 10px;
+    text-shadow: 0 0 20px #aaa;
 }
 
-.description {
-    margin-top: 13px;
-    font-size: 10px;
-    letter-spacing: 4px;
-    color: #aaa;
+.subtitle {
+    margin-top: 18px;
+    font-size: 11px;
+    letter-spacing: 5px;
+    color: #999;
 }
 
-/* MOBILE */
+/* SMALL MOBILE */
 
-@media screen and (max-width: 400px) {
-
-    .button-wrapper {
-        transform: scale(0.9);
-    }
-
-    .avatar-container {
-        transform: scale(0.9);
+@media (max-height: 650px) {
+    .avatar-box {
+        width: 55vw;
+        height: 55vw;
     }
 
     .username {
-        font-size: 29px;
-    }
-
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .rotating-frame,
-    .avatar-border {
-        animation: none;
+        margin-top: 22px;
     }
 }
 
@@ -239,8 +234,8 @@ body {
 <!-- VIDEO -->
 
 <video
-    class="video-bg"
-    id="backgroundVideo"
+    id="bgVideo"
+    class="video-background"
     autoplay
     muted
     loop
@@ -248,21 +243,21 @@ body {
     webkit-playsinline
     preload="auto">
 
-    <source src="VID_20261219_031209_381.mp4" type="video/mp4">
+    <source src="./VID_20261219_031209_381.mp4" type="video/mp4">
 
 </video>
 
-<div class="background-cover"></div>
+<div class="dark-overlay"></div>
 
 <!-- INTRO -->
 
 <div class="intro" id="intro">
 
-    <div class="button-wrapper">
+    <div class="button-box">
 
-        <div class="rotating-frame"></div>
+        <div class="ring"></div>
 
-        <div class="rotating-frame second"></div>
+        <div class="ring-two"></div>
 
         <button class="start-button" id="startButton">
             LET'S GO
@@ -276,22 +271,22 @@ body {
 
 <div class="profile" id="profile">
 
-    <div class="avatar-container">
+    <div class="avatar-box">
 
-        <div class="avatar-border"></div>
+        <div class="avatar-ring"></div>
+
+        <div class="avatar-ring-two"></div>
 
         <img
-            src="mobin.png"
+            src="./mobin.png"
             class="avatar"
-            alt="MOBIN">
+            alt="">
 
     </div>
 
-    <div class="username">
-        MOBIN
-    </div>
+    <div class="username">MOBIN</div>
 
-    <div class="description">
+    <div class="subtitle">
         WELCOME TO MY WORLD
     </div>
 
@@ -304,42 +299,34 @@ body {
     var button = document.getElementById("startButton");
     var intro = document.getElementById("intro");
     var profile = document.getElementById("profile");
-    var video = document.getElementById("backgroundVideo");
+    var video = document.getElementById("bgVideo");
 
-    var opened = false;
+    var started = false;
 
     button.addEventListener("click", function() {
 
-        if (opened) return;
+        if (started) return;
 
-        opened = true;
+        started = true;
 
-        intro.classList.add("hidden");
+        intro.className = "intro hide";
 
-        profile.classList.add("show");
-
-        // Try playing video with sound after user interaction
+        profile.className = "profile active";
 
         video.muted = false;
 
-        var playPromise = video.play();
+        var result = video.play();
 
-        if (playPromise && playPromise.catch) {
-            playPromise.catch(function() {
-
+        if (result && typeof result.catch === "function") {
+            result.catch(function() {
                 video.muted = true;
                 video.play().catch(function() {});
-
             });
         }
 
     });
 
-    // Initial background playback
-
-    video.play().catch(function() {
-        // Playback may be restricted by the browser.
-    });
+    video.play().catch(function() {});
 
 })();
 

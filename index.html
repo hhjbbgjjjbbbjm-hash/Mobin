@@ -12,7 +12,7 @@
     background:#000; color:#fff;
   }
 
-  /* ===== ویدیو پس‌زمینه ===== */
+  /* ===== ویدیو پس‌زمینه: اول مخفیه، بعد کلیک ظاهر میشه ===== */
   .video-bg {
     position:fixed;
     inset:0;
@@ -21,22 +21,30 @@
     object-fit:cover;
     z-index:0;
     pointer-events:none;
+    opacity:0;
+    transition: opacity 1s ease;
   }
+  .video-bg.show { opacity:1; }
 
+  /* ===== لایه تاریک + تار ===== */
   .overlay {
     position:fixed;
     inset:0;
     z-index:1;
     background: radial-gradient(circle at center,
                 rgba(0,0,0,0.15), rgba(0,0,0,0.78));
+    opacity:0;
+    transition: opacity 1s ease;
     pointer-events:none;
   }
+  .overlay.show { opacity:1; }
 
-  /* ===== صفحه اول ===== */
+  /* ===== صفحه اول (دکمه) ===== */
   #intro {
     position:fixed; inset:0;
     display:flex; align-items:center; justify-content:center;
     z-index:10;
+    background:#000; /* اولش کاملاً مشکی */
     transition: opacity .8s ease, visibility .8s;
   }
   #intro.hide { opacity:0; visibility:hidden; }
@@ -47,13 +55,13 @@
     display:flex; align-items:center; justify-content:center;
   }
 
-  /* حلقه اول: نویزی/متالیک چرخان */
+  /* حلقه متالیک مشکی/طوسی چرخان */
   .ring {
     position:absolute; inset:0;
     border-radius:50%;
     background: conic-gradient(from 0deg,
-      #111 0deg, #888 70deg, #222 140deg,
-      #aaa 210deg, #111 280deg, #555 330deg, #111 360deg);
+      #050505 0deg, #9a9a9a 70deg, #1a1a1a 140deg,
+      #d0d0d0 210deg, #050505 280deg, #666 330deg, #050505 360deg);
     -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
     mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
     animation: spin 3s linear infinite;
@@ -68,22 +76,22 @@
   .ring3 {
     position:absolute; inset:44px;
     border-radius:50%;
-    border:2px solid rgba(120,120,120,0.7);
+    border:2px solid rgba(140,140,140,0.7);
     animation: pulse 2s ease-in-out infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
   @keyframes pulse {
-    0%,100% { box-shadow: 0 0 18px rgba(255,255,255,.35),
-                         inset 0 0 18px rgba(255,255,255,.15); }
-    50%     { box-shadow: 0 0 42px rgba(255,255,255,.65),
-                         inset 0 0 26px rgba(200,200,200,.35); }
+    0%,100% { box-shadow: 0 0 18px rgba(255,255,255,.3),
+                         inset 0 0 18px rgba(255,255,255,.12); }
+    50%     { box-shadow: 0 0 42px rgba(255,255,255,.6),
+                         inset 0 0 26px rgba(200,200,200,.3); }
   }
 
   /* دکمه دارک متالیک */
   #letsGo {
     position:relative; z-index:2;
     padding:16px 34px;
-    border:1px solid rgba(255,255,255,0.25);
+    border:1px solid rgba(255,255,255,0.28);
     border-radius:50px;
     font-size:20px; font-weight:800;
     letter-spacing:2px; color:#fff;
@@ -137,12 +145,12 @@
     display:block;
   }
 
-  /* حلقه نازک متالیک دور پروفایل */
+  /* حلقه متالیک دور پروفایل */
   .avatar-ring {
     position:absolute; inset:-6px;
     border-radius:50%;
     background: conic-gradient(from 0deg,
-      #0a0a0a, #8a8a8a, #1a1a1a, #cfcfcf, #0a0a0a);
+      #050505, #9a9a9a, #1a1a1a, #d0d0d0, #050505);
     animation: spin 7s linear infinite;
     filter: blur(0.5px);
   }
@@ -159,7 +167,7 @@
     box-shadow: 0 0 60px rgba(255,255,255,.25);
   }
 
-  /* اسم متالیک مشکی/طوسی */
+  /* اسم متالیک */
   .name {
     margin-top:40px;
     font-size:34px; font-weight:800;
@@ -174,12 +182,15 @@
 </head>
 <body>
 
+<!-- ویدیو پس‌زمینه -->
 <video class="video-bg" id="bgVideo" autoplay loop muted playsinline preload="auto" webkit-playsinline>
   <source src="VID_20261219_031209_381.mp4" type="video/mp4">
 </video>
 
-<div class="overlay"></div>
+<!-- لایه تاریک/تار -->
+<div class="overlay" id="overlay"></div>
 
+<!-- صفحه اول -->
 <div id="intro">
   <div class="btn-wrap">
     <div class="ring"></div>
@@ -189,6 +200,7 @@
   </div>
 </div>
 
+<!-- صفحه پروفایل -->
 <div id="profile">
   <div class="avatar-wrap">
 
@@ -216,7 +228,6 @@
       </svg>
     </div>
 
-    <!-- حلقه متالیک -->
     <div class="avatar-ring"></div>
     <div class="avatar-ring-inner"></div>
 
@@ -227,18 +238,26 @@
 
 <script>
   const video   = document.getElementById('bgVideo');
+  const overlay = document.getElementById('overlay');
   const intro   = document.getElementById('intro');
   const profile = document.getElementById('profile');
   const btn     = document.getElementById('letsGo');
 
+  // ویدیو از اول مخفیه؛ فقط play می‌شه که آماده باشه
   video.play().catch(()=>{});
 
   btn.addEventListener('click', () => {
+    // نمایش ویدیو و لایه تاریک
+    video.classList.add('show');
+    overlay.classList.add('show');
+
+    // باز کردن صدا و پخش
     video.removeAttribute('muted');
     video.muted = false;
     video.volume = 1;
     video.play().catch(()=>{});
 
+    // مخفی کردن دکمه و نمایش پروفایل
     intro.classList.add('hide');
     setTimeout(() => profile.classList.add('show'), 300);
   });

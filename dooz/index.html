@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بازی دوز | مبین</title>
+<meta name="description" content="بازی دوز آنلاین؛ با دوستت یا با کامپیوتر بازی کن.">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:Tahoma,Arial,sans-serif;color:#fff;background:radial-gradient(circle at top,#1d4ed8 0,#111827 48%,#030712 100%);display:grid;place-items:center;padding:20px}
+  main{width:min(440px,100%);text-align:center}
+  h1{font-size:clamp(2.4rem,10vw,4rem);margin:0 0 6px;text-shadow:0 8px 30px #0008}
+  .sub{color:#bfdbfe;margin:0 0 22px}
+  .modes{display:flex;gap:10px;justify-content:center;margin-bottom:18px}
+  button{font:inherit;border:0;cursor:pointer}
+  .mode,.action{background:#ffffff1f;color:#fff;border:1px solid #ffffff3d;padding:10px 16px;border-radius:999px;backdrop-filter:blur(8px)}
+  .mode.active{background:#22c55e;color:#052e16;font-weight:700}
+  .score{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
+  .score div{background:#ffffff14;border:1px solid #ffffff2b;border-radius:18px;padding:10px}
+  .score b{display:block;font-size:1.6rem}
+  .score span{color:#dbeafe;font-size:.85rem}
+  #status{font-size:1.25rem;font-weight:700;min-height:2rem;margin:12px 0}
+  .board{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .cell{aspect-ratio:1;border-radius:24px;background:#ffffff18;border:2px solid #ffffff30;color:#fff;font-size:clamp(3rem,16vw,5rem);font-weight:900;box-shadow:0 16px 35px #0006;transition:.18s}
+  .cell:hover:not(:disabled){transform:translateY(-3px);background:#ffffff2b}
+  .cell.x{color:#38bdf8}.cell.o{color:#fbbf24}
+  .cell.win{background:#22c55e;color:#052e16;border-color:#bbf7d0;transform:scale(1.04)}
+  .actions{display:flex;gap:10px;justify-content:center;margin-top:22px}
+  .action.primary{background:#f59e0b;color:#451a03;font-weight:800}
+  footer{color:#93c5fd;margin-top:24px;font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>❌ بازی دوز ⭕</h1>
+  <p class="sub">سه‌تا رو پشت سر هم بچین و ببر!</p>
+
+  <div class="modes">
+    <button class="mode active" id="modeCpu">🤖 با کامپیوتر</button>
+    <button class="mode" id="modeTwo">👥 دونفره</button>
+  </div>
+
+  <section class="score" aria-label="امتیازها">
+    <div><b id="scoreX">۰</b><span>بازیکن ❌</span></div>
+    <div><b id="scoreDraw">۰</b><span>مساوی</span></div>
+    <div><b id="scoreO">۰</b><span id="labelO">کامپیوتر ⭕</span></div>
+  </section>
+
+  <p id="status">نوبت توئه؛ یه خونه انتخاب کن ❌</p>
+  <section class="board" id="board" aria-label="صفحه بازی دوز"></section>
+
+  <div class="actions">
+    <button class="action primary" id="restart">🔄 بازی دوباره</button>
+    <button class="action" id="resetScore">پاک کردن امتیازها</button>
+  </div>
+  <footer>ساخته‌شده برای مبین 🎮</footer>
+</main>
+
+<script>
+const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const fa=n=>n.toLocaleString('fa-IR');
+let board,current,over,mode='cpu',scores={X:0,O:0,D:0};
+const boardEl=document.getElementById('board'),statusEl=document.getElementById('status');
+
+function render(winLine=[]){
+  boardEl.innerHTML='';
+  board.forEach((v,i)=>{
+    const b=document.createElement('button');
+    b.className='cell'+(v?' '+v.toLowerCase():'')+(winLine.includes(i)?' win':'');
+    b.textContent=v==='X'?'✕':v==='O'?'○':'';
+    b.disabled=Boolean(v)||over;
+    b.setAttribute('aria-label','خانه '+(i+1));
+    b.onclick=()=>play(i);
+    boardEl.appendChild(b);
+  });
+  document.getElementById('scoreX').textContent=fa(scores.X);
+  document.getElementById('scoreO').textContent=fa(scores.O);
+  document.getElementById('scoreDraw').textContent=fa(scores.D);
+}
+function winner(){
+  for(const line of wins){
+    const [a,b,c]=line;
+    if(board[a]&&board[a]===board[b]&&board[a]===board[c])return{player:board[a],line};
+  }
+  return board.every(Boolean)?{player:'D',line:[]}:null;
+}
+function finish(result){
+  over=true;
+  if(result.player==='D'){scores.D++;statusEl.textContent='مساوی شد! 🤝 دوباره بازی کنیم؟';}
+  else{
+    scores[result.player]++;
+    statusEl.textContent=result.player==='X'?'آفرین! تو بردی 🎉':mode==='cpu'?'کامپیوتر برد 🤖 دوباره تلاش کن!':'بازیکن ⭕ برد 🎉';
+  }
+  render(result.line);
+}
+function play(i){
+  if(over||board[i])return;
+  if(mode==='cpu'&&current==='O')return;
+  board[i]=current;
+  const result=winner();
+  if(result)return finish(result);
+  current=current==='X'?'O':'X';
+  statusEl.textContent=mode==='cpu'&&current==='O'?'کامپیوتر داره فکر می‌کنه… 🤔':'نوبت '+(current==='X'?'❌':'⭕')+' هست';
+  render();
+  if(mode==='cpu'&&current==='O')setTimeout(cpuMove,450);
+}
+function bestMove(player){
+  for(const [a,b,c] of wins){
+    const line=[a,b,c],values=line.map(i=>board[i]);
+    if(values.filter(v=>v===player).length===2&&values.includes(''))return line[values.indexOf('')];
+  }
+  return -1;
+}
+function cpuMove(){
+  if(over)return;
+  let move=bestMove('O');
+  if(move<0)move=bestMove('X');
+  if(move<0&&!board[4])move=4;
+  if(move<0){
+    const empty=board.map((v,i)=>v?'':i).filter(v=>v!=='');
+    const corners=empty.filter(i=>[0,2,6,8].includes(i));
+    const choices=corners.length?corners:empty;
+    move=choices[Math.floor(Math.random()*choices.length)];
+  }
+  board[move]='O';
+  const result=winner();
+  if(result)return finish(result);
+  current='X';statusEl.textContent='نوبت توئه؛ یه خونه انتخاب کن ❌';render();
+}
+function start(){
+  board=Array(9).fill('');current='X';over=false;
+  statusEl.textContent='نوبت '+(mode==='cpu'?'توئه؛ یه خونه انتخاب کن':'❌ هست')+' ❌';
+  render();
+}
+function setMode(next){
+  mode=next;
+  document.getElementById('modeCpu').classList.toggle('active',mode==='cpu');
+  document.getElementById('modeTwo').classList.toggle('active',mode==='two');
+  document.getElementById('labelO').textContent=mode==='cpu'?'کامپیوتر ⭕':'بازیکن ⭕';
+  start();
+}
+document.getElementById('modeCpu').onclick=()=>setMode('cpu');
+document.getElementById('modeTwo').onclick=()=>setMode('two');
+document.getElementById('restart').onclick=start;
+document.getElementById('resetScore').onclick=()=>{scores={X:0,O:0,D:0};start();};
+start();
+</script>
+</body>
+</html>

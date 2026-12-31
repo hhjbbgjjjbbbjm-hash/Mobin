@@ -4,28 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>بازی دوز | مبین</title>
-<meta name="description" content="بازی دوز آنلاین؛ با دوستت یا با کامپیوتر بازی کن.">
+<meta name="description" content="بازی دوز آنلاین؛ با دوستت با کد اتاق، دونفره یا با کامپیوتر بازی کن.">
 <style>
   *{box-sizing:border-box}
   body{margin:0;min-height:100vh;font-family:Tahoma,Arial,sans-serif;color:#fff;background:radial-gradient(circle at top,#1d4ed8 0,#111827 48%,#030712 100%);display:grid;place-items:center;padding:20px}
   main{width:min(440px,100%);text-align:center}
   h1{font-size:clamp(2.4rem,10vw,4rem);margin:0 0 6px;text-shadow:0 8px 30px #0008}
   .sub{color:#bfdbfe;margin:0 0 22px}
-  .modes{display:flex;gap:10px;justify-content:center;margin-bottom:18px}
+  .modes{display:flex;gap:10px;justify-content:center;margin-bottom:18px;flex-wrap:wrap}
   button{font:inherit;border:0;cursor:pointer}
   .mode,.action{background:#ffffff1f;color:#fff;border:1px solid #ffffff3d;padding:10px 16px;border-radius:999px;backdrop-filter:blur(8px)}
   .mode.active{background:#22c55e;color:#052e16;font-weight:700}
+  .online{background:#ffffff14;border:1px solid #ffffff2b;border-radius:22px;padding:16px;margin-bottom:18px;display:none}
+  .online.show{display:block}
+  .online p{margin:0 0 12px;color:#dbeafe;line-height:1.9}
+  .online .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .online input{font:inherit;font-size:1.4rem;font-weight:800;letter-spacing:.35em;text-align:center;width:170px;padding:9px 10px;border-radius:999px;border:2px solid #ffffff40;background:#00000040;color:#fff;direction:ltr}
+  .online input::placeholder{color:#93c5fd;letter-spacing:0;font-size:1rem}
+  #roomCode{font-size:2.2rem;font-weight:900;letter-spacing:.3em;direction:ltr;color:#fbbf24;display:none;margin:6px 0}
   .score{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
   .score div{background:#ffffff14;border:1px solid #ffffff2b;border-radius:18px;padding:10px}
   .score b{display:block;font-size:1.6rem}
   .score span{color:#dbeafe;font-size:.85rem}
-  #status{font-size:1.25rem;font-weight:700;min-height:2rem;margin:12px 0}
+  #status{font-size:1.25rem;font-weight:700;min-height:2rem;margin:12px 0;line-height:1.8}
   .board{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   .cell{aspect-ratio:1;border-radius:24px;background:#ffffff18;border:2px solid #ffffff30;color:#fff;font-size:clamp(3rem,16vw,5rem);font-weight:900;box-shadow:0 16px 35px #0006;transition:.18s}
   .cell:hover:not(:disabled){transform:translateY(-3px);background:#ffffff2b}
   .cell.x{color:#38bdf8}.cell.o{color:#fbbf24}
   .cell.win{background:#22c55e;color:#052e16;border-color:#bbf7d0;transform:scale(1.04)}
-  .actions{display:flex;gap:10px;justify-content:center;margin-top:22px}
+  .actions{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
   .action.primary{background:#f59e0b;color:#451a03;font-weight:800}
   footer{color:#93c5fd;margin-top:24px;font-size:.9rem}
 </style>
@@ -38,10 +45,30 @@
   <div class="modes">
     <button class="mode active" id="modeCpu">🤖 با کامپیوتر</button>
     <button class="mode" id="modeTwo">👥 دونفره</button>
+    <button class="mode" id="modeOnline">🌐 آنلاین با دوستت</button>
   </div>
 
+  <div class="modes" id="levels">
+    <button class="mode" data-level="easy">😊 آسون</button>
+    <button class="mode active" data-level="medium">😎 متوسط</button>
+    <button class="mode" data-level="hard">💀 سخت</button>
+  </div>
+
+  <section class="online" id="onlinePanel">
+    <p>یه اتاق بساز و کدش رو بده به دوستت، یا کد اتاق دوستت رو اینجا بزن و وارد شو. هر دو باید هم‌زمان آنلاین باشین.</p>
+    <div id="roomCode"></div>
+    <div class="row">
+      <button class="action primary" id="createRoom">🏠 ساخت اتاق</button>
+      <button class="action" id="copyInvite" style="display:none">📤 فرستادن کد برای دوستت</button>
+    </div>
+    <div class="row">
+      <input id="joinCode" inputmode="numeric" maxlength="6" placeholder="کد اتاق">
+      <button class="action primary" id="joinRoom">🚪 ورود به اتاق</button>
+    </div>
+  </section>
+
   <section class="score" aria-label="امتیازها">
-    <div><b id="scoreX">۰</b><span>بازیکن ❌</span></div>
+    <div><b id="scoreX">۰</b><span id="labelX">بازیکن ❌</span></div>
     <div><b id="scoreDraw">۰</b><span>مساوی</span></div>
     <div><b id="scoreO">۰</b><span id="labelO">کامپیوتر ⭕</span></div>
   </section>
@@ -51,24 +78,27 @@
 
   <div class="actions">
     <button class="action primary" id="restart">🔄 بازی دوباره</button>
+    <button class="action" id="share">📤 فرستادن برای دوستت</button>
     <button class="action" id="resetScore">پاک کردن امتیازها</button>
   </div>
   <footer>ساخته‌شده برای مبین 🎮</footer>
 </main>
 
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
 const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const fa=n=>n.toLocaleString('fa-IR');
-let board,current,over,mode='cpu',scores={X:0,O:0,D:0};
+let board,current,over,mode='cpu',level='medium',scores={X:0,O:0,D:0},winLine=[];
+let peer=null,conn=null,mySymbol=null,roomCode=null,onlineReady=false;
 const boardEl=document.getElementById('board'),statusEl=document.getElementById('status');
 
-function render(winLine=[]){
+function render(){
   boardEl.innerHTML='';
   board.forEach((v,i)=>{
     const b=document.createElement('button');
     b.className='cell'+(v?' '+v.toLowerCase():'')+(winLine.includes(i)?' win':'');
     b.textContent=v==='X'?'✕':v==='O'?'○':'';
-    b.disabled=Boolean(v)||over;
+    b.disabled=Boolean(v)||over||(mode==='online'&&(!onlineReady||current!==mySymbol));
     b.setAttribute('aria-label','خانه '+(i+1));
     b.onclick=()=>play(i);
     boardEl.appendChild(b);
@@ -84,24 +114,46 @@ function winner(){
   }
   return board.every(Boolean)?{player:'D',line:[]}:null;
 }
+function statusForTurn(){
+  if(mode==='online'){
+    if(!onlineReady)return roomCode?'منتظر دوستت هستیم… کد اتاق رو براش بفرست ⏳':'یه اتاق بساز یا با کد وارد اتاق دوستت شو 🌐';
+    return current===mySymbol?'نوبت توئه؛ یه خونه انتخاب کن '+(mySymbol==='X'?'❌':'⭕'):'نوبت دوستته… منتظر باش ⏳';
+  }
+  if(mode==='cpu')return current==='O'?'کامپیوتر داره فکر می‌کنه… 🤔':'نوبت توئه؛ یه خونه انتخاب کن ❌';
+  return 'نوبت '+(current==='X'?'❌':'⭕')+' هست';
+}
 function finish(result){
-  over=true;
+  over=true;winLine=result.line;
   if(result.player==='D'){scores.D++;statusEl.textContent='مساوی شد! 🤝 دوباره بازی کنیم؟';}
   else{
     scores[result.player]++;
-    statusEl.textContent=result.player==='X'?'آفرین! تو بردی 🎉':mode==='cpu'?'کامپیوتر برد 🤖 دوباره تلاش کن!':'بازیکن ⭕ برد 🎉';
+    if(mode==='online')statusEl.textContent=result.player===mySymbol?'آفرین! تو بردی 🎉':'دوستت برد 😅 دوباره بازی کنیم؟';
+    else statusEl.textContent=result.player==='X'?'آفرین! تو بردی 🎉':mode==='cpu'?'کامپیوتر برد 🤖 دوباره تلاش کن!':'بازیکن ⭕ برد 🎉';
   }
-  render(result.line);
+  render();
+}
+function sendState(){
+  if(conn&&conn.open)conn.send({type:'state',board,current,over,scores,winLine});
+}
+function applyState(s){
+  board=s.board;current=s.current;over=s.over;scores=s.scores;winLine=s.winLine||[];
+  if(over){
+    const result=winner();
+    if(result&&result.player==='D')statusEl.textContent='مساوی شد! 🤝 دوباره بازی کنیم؟';
+    else if(result)statusEl.textContent=result.player===mySymbol?'آفرین! تو بردی 🎉':'دوستت برد 😅 دوباره بازی کنیم؟';
+  }else statusEl.textContent=statusForTurn();
+  render();
 }
 function play(i){
   if(over||board[i])return;
   if(mode==='cpu'&&current==='O')return;
+  if(mode==='online'&&(!onlineReady||current!==mySymbol))return;
   board[i]=current;
   const result=winner();
-  if(result)return finish(result);
+  if(result){finish(result);sendState();return;}
   current=current==='X'?'O':'X';
-  statusEl.textContent=mode==='cpu'&&current==='O'?'کامپیوتر داره فکر می‌کنه… 🤔':'نوبت '+(current==='X'?'❌':'⭕')+' هست';
-  render();
+  statusEl.textContent=statusForTurn();
+  render();sendState();
   if(mode==='cpu'&&current==='O')setTimeout(cpuMove,450);
 }
 function bestMove(player){
@@ -111,13 +163,44 @@ function bestMove(player){
   }
   return -1;
 }
+function minimax(isMax){
+  const result=winner();
+  if(result)return result.player==='O'?10:result.player==='X'?-10:0;
+  let best=isMax?-Infinity:Infinity;
+  for(let i=0;i<9;i++){
+    if(board[i])continue;
+    board[i]=isMax?'O':'X';
+    const score=minimax(!isMax);
+    board[i]='';
+    best=isMax?Math.max(best,score):Math.min(best,score);
+  }
+  return best;
+}
+function hardMove(){
+  let best=-Infinity,move=-1;
+  for(let i=0;i<9;i++){
+    if(board[i])continue;
+    board[i]='O';
+    const score=minimax(false);
+    board[i]='';
+    if(score>best){best=score;move=i;}
+  }
+  return move;
+}
 function cpuMove(){
-  if(over)return;
-  let move=bestMove('O');
+  if(over||mode!=='cpu')return;
+  const empty=board.map((v,i)=>v?'':i).filter(v=>v!=='');
+  if(level==='easy'&&Math.random()<0.7){
+    board[empty[Math.floor(Math.random()*empty.length)]]='O';
+    const result=winner();
+    if(result)return finish(result);
+    current='X';statusEl.textContent=statusForTurn();render();
+    return;
+  }
+  let move=level==='hard'?hardMove():bestMove('O');
   if(move<0)move=bestMove('X');
   if(move<0&&!board[4])move=4;
   if(move<0){
-    const empty=board.map((v,i)=>v?'':i).filter(v=>v!=='');
     const corners=empty.filter(i=>[0,2,6,8].includes(i));
     const choices=corners.length?corners:empty;
     move=choices[Math.floor(Math.random()*choices.length)];
@@ -125,25 +208,124 @@ function cpuMove(){
   board[move]='O';
   const result=winner();
   if(result)return finish(result);
-  current='X';statusEl.textContent='نوبت توئه؛ یه خونه انتخاب کن ❌';render();
+  current='X';statusEl.textContent=statusForTurn();render();
 }
-function start(){
-  board=Array(9).fill('');current='X';over=false;
-  statusEl.textContent='نوبت '+(mode==='cpu'?'توئه؛ یه خونه انتخاب کن':'❌ هست')+' ❌';
+function start(send=true){
+  board=Array(9).fill('');current='X';over=false;winLine=[];
+  statusEl.textContent=statusForTurn();
   render();
+  if(send&&mode==='online'&&onlineReady)sendState();
+}
+function closeOnline(){
+  if(conn){try{conn.close();}catch(e){}conn=null;}
+  if(peer){try{peer.destroy();}catch(e){}peer=null;}
+  onlineReady=false;mySymbol=null;roomCode=null;
+  document.getElementById('roomCode').style.display='none';
+  document.getElementById('copyInvite').style.display='none';
+}
+function setupConn(c){
+  conn=c;
+  conn.on('open',()=>{
+    onlineReady=true;
+    statusEl.textContent='دوستت وصل شد 🎉 تو '+(mySymbol==='X'?'❌':'⭕')+' هستی. '+statusForTurn();
+    render();
+    if(mySymbol==='X')sendState();
+  });
+  conn.on('data',data=>{if(data&&data.type==='state')applyState(data);});
+  conn.on('close',()=>{
+    onlineReady=false;conn=null;
+    statusEl.textContent='دوستت از بازی رفت 🚪 یه اتاق جدید بساز یا دوباره وارد شو.';
+    render();
+  });
+  conn.on('error',()=>{statusEl.textContent='اتصال قطع شد 😕 دوباره تلاش کن.';});
+}
+function createRoom(){
+  closeOnline();
+  mySymbol='X';
+  roomCode=String(Math.floor(100000+Math.random()*900000));
+  statusEl.textContent='دارم اتاق رو می‌سازم… ⏳';
+  peer=new Peer('mobin-dooz-'+roomCode);
+  peer.on('open',()=>{
+    const el=document.getElementById('roomCode');
+    el.textContent=roomCode;el.style.display='block';
+    document.getElementById('copyInvite').style.display='';
+    statusEl.textContent=statusForTurn();
+    start(false);
+  });
+  peer.on('connection',c=>{
+    if(conn&&conn.open){c.on('open',()=>c.close());return;}
+    setupConn(c);
+  });
+  peer.on('error',err=>{
+    if(err.type==='unavailable-id'){createRoom();return;}
+    statusEl.textContent='اتاق ساخته نشد 😕 اینترنتت رو چک کن و دوباره بزن.';
+  });
+}
+function joinRoom(code){
+  code=(code||document.getElementById('joinCode').value).replace(/\D/g,'');
+  if(code.length!==6){statusEl.textContent='کد اتاق باید ۶ رقم باشه 🔢';return;}
+  closeOnline();
+  mySymbol='O';roomCode=code;
+  statusEl.textContent='دارم وارد اتاق می‌شم… ⏳';
+  peer=new Peer();
+  peer.on('open',()=>{setupConn(peer.connect('mobin-dooz-'+code,{reliable:true}));});
+  peer.on('error',err=>{
+    onlineReady=false;
+    statusEl.textContent=err.type==='peer-unavailable'
+      ?'این کد پیدا نشد 😕 کد رو چک کن؛ دوستت هم باید صفحه بازی رو باز نگه داشته باشه.'
+      :'وارد اتاق نشد 😕 اینترنتت رو چک کن و دوباره بزن.';
+    render();
+  });
+}
+function inviteUrl(){
+  return location.origin+location.pathname+(roomCode?'?room='+roomCode:'');
+}
+async function shareGame(){
+  const url=mode==='online'&&roomCode?inviteUrl():location.href;
+  const text=mode==='online'&&roomCode
+    ?'بیا آنلاین دوز بازی کنیم! 🎮 کد اتاق: '+roomCode
+    :'بیا دوز بازی کنیم! 🎮';
+  if(navigator.share){try{await navigator.share({title:'بازی دوز | مبین',text,url});return;}catch(e){}}
+  try{await navigator.clipboard.writeText(text+'\n'+url);statusEl.textContent='کد و لینک بازی کپی شد ✅ برای دوستت بفرستش';}
+  catch(e){statusEl.textContent=url;}
 }
 function setMode(next){
+  if(mode==='online'&&next!=='online')closeOnline();
   mode=next;
   document.getElementById('modeCpu').classList.toggle('active',mode==='cpu');
   document.getElementById('modeTwo').classList.toggle('active',mode==='two');
-  document.getElementById('labelO').textContent=mode==='cpu'?'کامپیوتر ⭕':'بازیکن ⭕';
-  start();
+  document.getElementById('modeOnline').classList.toggle('active',mode==='online');
+  document.getElementById('levels').style.display=mode==='cpu'?'flex':'none';
+  document.getElementById('onlinePanel').classList.toggle('show',mode==='online');
+  document.getElementById('labelX').textContent=mode==='online'?'تو / دوستت ❌':'بازیکن ❌';
+  document.getElementById('labelO').textContent=mode==='cpu'?'کامپیوتر ⭕':mode==='online'?'تو / دوستت ⭕':'بازیکن ⭕';
+  start(false);
 }
+document.querySelectorAll('#levels .mode').forEach(btn=>{
+  btn.onclick=()=>{
+    level=btn.dataset.level;
+    document.querySelectorAll('#levels .mode').forEach(b=>b.classList.toggle('active',b===btn));
+    start(false);
+  };
+});
 document.getElementById('modeCpu').onclick=()=>setMode('cpu');
 document.getElementById('modeTwo').onclick=()=>setMode('two');
-document.getElementById('restart').onclick=start;
-document.getElementById('resetScore').onclick=()=>{scores={X:0,O:0,D:0};start();};
-start();
+document.getElementById('modeOnline').onclick=()=>setMode('online');
+document.getElementById('createRoom').onclick=createRoom;
+document.getElementById('joinRoom').onclick=()=>joinRoom();
+document.getElementById('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom();});
+document.getElementById('copyInvite').onclick=shareGame;
+document.getElementById('share').onclick=shareGame;
+document.getElementById('restart').onclick=()=>start(true);
+document.getElementById('resetScore').onclick=()=>{scores={X:0,O:0,D:0};start(true);};
+start(false);
+
+const roomParam=new URLSearchParams(location.search).get('room');
+if(roomParam&&/^\d{6}$/.test(roomParam)){
+  setMode('online');
+  document.getElementById('joinCode').value=roomParam;
+  joinRoom(roomParam);
+}
 </script>
 </body>
 </html>

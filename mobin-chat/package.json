@@ -1,0 +1,47 @@
+{
+  "dependencies": {
+    "@electric-sql/pglite": "^0.2.17",
+    "@supabase/supabase-js": "^2.45.4",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "framer-motion": "^11.11.0",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "lucide-react": "^0.453.0",
+    "multer": "^2.0.1",
+    "nodemailer": "^6.9.16",
+    "pg": "^8.13.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "socket.io": "^4.8.0",
+    "socket.io-client": "^4.8.0"
+  },
+  "description": "MOBIN CHAT — پلتفرم پیام‌رسان فارسی",
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/react": "^18.3.11",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.2",
+    "concurrently": "^9.0.1",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.8"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "mobin-chat",
+  "private": true,
+  "scripts": {
+    "build": "vite build --config client/vite.config.ts",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:client": "vite --config client/vite.config.ts",
+    "dev:server": "node --watch server/index.js",
+    "start": "node server/index.js",
+    "test": "node tests/integration.test.mjs"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}
